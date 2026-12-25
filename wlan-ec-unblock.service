@@ -1,0 +1,18 @@
+# CF-52: 开机释放 EC 留下的 WiFi 硬阻断 (W_DISABLE#)
+# 安装: 脚本装到 /usr/local/sbin/wlan-ec-unblock.sh, 本文件装到
+#       /etc/systemd/system/, 然后 systemctl enable wlan-ec-unblock.service
+# 说明: sys-kernel-debug.mount 本机开机自动挂载 (已验证 active),
+#       Before=NetworkManager 保证无线电先解除阻断再联网。
+[Unit]
+Description=Release the Wi-Fi hard RF-kill left asserted by the EC at boot (Panasonic CF-52)
+Documentation=file:/usr/local/sbin/wlan-ec-unblock.sh
+After=sys-kernel-debug.mount
+Wants=sys-kernel-debug.mount
+Before=NetworkManager.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/wlan-ec-unblock.sh
+
+[Install]
+WantedBy=multi-user.target
